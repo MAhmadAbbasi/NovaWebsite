@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // pick the saved theme before the page paints, so it never flashes white
+      try { if (localStorage.getItem('nova-theme') === 'dark') { document.documentElement.classList.add('dark'); document.querySelector('meta[name=theme-color]').content = '#12110e'; } } catch (e) {}
+    </script>
+    <title>Nova Mobiles · iPhones in Bahawalpur</title>
+    <meta name="description" content="Nova Mobiles, the iPhone best seller in Bahawalpur. New and pre-owned iPhones with battery health on every listing, accessories and live stock. Buy on WhatsApp." />
+    <meta property="og:title" content="Nova Mobiles" />
+    <meta property="og:description" content="New and pre-owned iPhones and accessories, live stock. Buy on WhatsApp." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

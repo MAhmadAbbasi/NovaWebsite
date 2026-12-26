@@ -43,4 +43,4 @@ export const site = {
 
 /** The POS backend the stock comes from (set VITE_API_URL to change it) */
 export const API_URL: string = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '')
-  || 'https://NovaMobilesBackend.aanduwholesellerllc.com';
+  || 'https://POSbackend.novaphonesbwp.com';

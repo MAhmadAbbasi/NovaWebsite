@@ -2,7 +2,7 @@ import { BatteryFull } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import type { Item } from '../lib/api';
-import { bestBattery, isNew, priceText, storage, titleCase } from '../lib/format';
+import { bestBattery, isNew, priceText, ptaLabel, ptaStatuses, storage, titleCase } from '../lib/format';
 import { finishColor, kindOf, modelLabel } from '../lib/iphone';
 import { buyMessage, waLink } from '../lib/whatsapp';
 import { ItemVisual } from './ItemVisual';
@@ -16,6 +16,14 @@ export function ConditionTag({ condition }: { condition: string }) {
   const tone = condition === 'New' ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-ink/15';
   const label = condition === 'Used' ? 'Used' : condition;
   return <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${tone}`}>{label}</span>;
+}
+
+/** Whether the phone is PTA approved, Non-PTA or JV */
+export function PtaTag({ status, short = false }: { status: string | null | undefined; short?: boolean }) {
+  const label = short ? status?.trim() || null : ptaLabel(status);
+  if (!label) return null;
+  const tone = status === 'PTA' ? 'bg-emerald-50 text-emerald-800 ring-emerald-700/25' : status === 'JV' ? 'bg-sky-50 text-sky-800 ring-sky-700/25' : 'bg-amber-50 text-amber-800 ring-amber-700/25';
+  return <span className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold ring-1 ${tone}`}>{label}</span>;
 }
 
 /** A dot in the iPhone's finish */
@@ -46,6 +54,7 @@ export function ProductCard({ item, index = 0 }: { item: Item; index?: number })
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink/60">
           {kind === 'phone' && item.ramGb ? <span>{item.ramGb}GB RAM</span> : null}
           {item.storageGb ? <span>{storage(item.storageGb)}</span> : null}
+          {ptaStatuses(item).map(s => <PtaTag key={s} status={s} short={ptaStatuses(item).length > 1} />)}
           {kind === 'accessory' && <span>{item.inStock} in stock</span>}
           {battery != null && <span className="inline-flex items-center gap-1"><BatteryFull className="h-3.5 w-3.5 text-emerald-700" />{battery}%</span>}
           {item.colors.length > 0 && (

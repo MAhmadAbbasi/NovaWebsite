@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Item } from './api';
 import { applyFilters, emptyFilters, facets } from './filters';
-import { memory, money, priceText, titleCase } from './format';
+import { memory, money, priceText, ptaLabel, ptaStatuses, titleCase } from './format';
 import { cameraLayout, finishColor, frontStyle, isIphone, kindOf, modelLabel, parseModel, phonePhoto } from './iphone';
 import { buyMessage, waLink } from './whatsapp';
 
@@ -60,11 +60,12 @@ describe('whatsapp', () => {
   });
   it('the buy message names the iPhone, the chosen unit and the price', () => {
     const m = buyMessage(item({ name: 'Apple iPhone 13 128GB', storageGb: 128, price: 142000 }),
-      { id: 5, condition: 'Used', color: 'midnight', batteryHealthPercent: 91, osVersion: null }, 'https://x/item/1');
+      { id: 5, condition: 'Used', color: 'midnight', batteryHealthPercent: 91, osVersion: null, ptaStatus: 'JV' }, 'https://x/item/1');
     expect(m).toContain('*iPhone 13 128GB*');
     expect(m).toContain('Condition: Used');
     expect(m).toContain('Color: Midnight');
     expect(m).toContain('Battery health: 91%');
+    expect(m).toContain('PTA: JV');
     expect(m).toContain('Price: Rs 142,000');
     expect(m).toContain('https://x/item/1');
   });
@@ -134,5 +135,20 @@ describe('phonePhoto', () => {
   it('has no photo for a model it does not know, so a drawing is shown', () => {
     expect(photo('iPhone 8')).toBeNull();
     expect(phonePhoto(null)).toBeNull();
+  });
+});
+
+describe('PTA status', () => {
+  it('names PTA as approved and leaves the others as they are', () => {
+    expect(ptaLabel('PTA')).toBe('PTA approved');
+    expect(ptaLabel('Non-PTA')).toBe('Non-PTA');
+    expect(ptaLabel('JV')).toBe('JV');
+    expect(ptaLabel(null)).toBeNull();
+    expect(ptaLabel(' ')).toBeNull();
+  });
+  it('lists each status of the phones in stock once, PTA first', () => {
+    const units = ['Non-PTA', 'JV', null, 'PTA', 'JV'].map(ptaStatus => ({ ptaStatus }));
+    expect(ptaStatuses({ units })).toEqual(['PTA', 'JV', 'Non-PTA']);
+    expect(ptaStatuses({ units: [{}] })).toEqual([]);
   });
 });

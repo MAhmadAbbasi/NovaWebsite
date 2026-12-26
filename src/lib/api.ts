@@ -9,6 +9,8 @@ export interface StockUnit {
   color: string | null;
   batteryHealthPercent: number | null;
   osVersion: string | null;
+  /** For an iPhone: PTA, Non-PTA or JV (null when the shop did not record it) */
+  ptaStatus?: string | null;
 }
 
 /** An item in stock, as api/storefront/items gives it (Controllers/INVT/StorefrontController.cs in the POS backend) */

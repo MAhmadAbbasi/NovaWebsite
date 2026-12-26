@@ -114,8 +114,6 @@ function Footer() {
           className="inline-flex rounded-md bg-[#fff] px-2 py-1 ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:shadow-md">
           <img src="/asyntex-logo.png" alt="Asyntex Solutions" width={266} height={63} className="h-7 w-auto" loading="lazy" />
         </a>
-        <span aria-hidden>·</span>
-        <Link to="/credits" className="underline-offset-2 hover:text-ink hover:underline">Photo credits</Link>
       </div>
     </footer>
   );

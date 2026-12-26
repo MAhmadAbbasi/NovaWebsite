@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ItemVisual } from '../components/ItemVisual';
-import { ConditionTag, ProductCard, Swatch, itemUrl } from '../components/ProductCard';
+import { ConditionTag, ProductCard, PtaTag, Swatch, itemUrl } from '../components/ProductCard';
 import { LiveBadge, WhatsAppIcon, usePageTitle } from '../components/ui';
 import { useItem, useStock, type Item, type StockUnit } from '../lib/api';
 import { priceText, storage, titleCase } from '../lib/format';
@@ -39,7 +39,7 @@ function UnitPicker({ units, value, onChange }: { units: StockUnit[]; value: Sto
               className={`relative flex items-center gap-3 rounded-2xl border p-3.5 text-left transition ${on ? 'border-ink bg-sand' : 'border-ink/15 bg-white hover:border-ink/40'}`}>
               <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border ${on ? 'border-ink bg-ink' : 'border-ink/30'}`}>{on && <Check className="h-3 w-3 text-white" />}</span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2"><ConditionTag condition={u.condition} />{u.color && <Swatch color={u.color} />}<span className="truncate text-sm text-ink/85">{titleCase(u.color) || `Phone ${n + 1}`}</span></span>
+                <span className="flex items-center gap-2"><ConditionTag condition={u.condition} /><PtaTag status={u.ptaStatus} short />{u.color && <Swatch color={u.color} />}<span className="truncate text-sm text-ink/85">{titleCase(u.color) || `Phone ${n + 1}`}</span></span>
                 <span className="mt-1 flex items-center gap-1 text-xs text-ink/55">
                   {u.batteryHealthPercent != null ? <><BatteryFull className="h-3.5 w-3.5 text-emerald-700" />Battery health {u.batteryHealthPercent}%</> : u.condition === 'New' ? 'Brand new' : 'Ask us for battery health'}
                 </span>
@@ -141,6 +141,7 @@ export default function Product() {
                 : unit && (
                   <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink/10 bg-ink/[.03] p-4 text-sm text-ink/75">
                     <ConditionTag condition={unit.condition} />
+                    <PtaTag status={unit.ptaStatus} />
                     {unit.color && <span className="inline-flex items-center gap-1.5"><Swatch color={unit.color} />{titleCase(unit.color)}</span>}
                     {unit.batteryHealthPercent != null && <span className="inline-flex items-center gap-1"><BatteryFull className="h-4 w-4 text-emerald-700" />Battery health {unit.batteryHealthPercent}%</span>}
                     {unit.osVersion && <span className="text-ink/55">{unit.osVersion}</span>}
@@ -168,7 +169,7 @@ export default function Product() {
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {site.checks.map(c => <li key={c} className="flex items-center gap-2 text-sm text-ink/75"><Check className="h-4 w-4 shrink-0 text-emerald-700" />{c}</li>)}
               </ul>
-              <p className="mt-4 text-xs text-ink/50">Ask us about PTA status or anything else on WhatsApp.</p>
+              <p className="mt-4 text-xs text-ink/50">Any other question? Ask us on WhatsApp.</p>
             </div>
           )}
 

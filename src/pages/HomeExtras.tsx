@@ -163,7 +163,7 @@ export function Finder() {
                     </div>
                   ))}
                 </div>
-                <p className="mt-6 text-ink/60">Your suggestion will show here.</p>
+                <p className="mt-6 text-ink/60">Answer both questions to see our suggestion.</p>
               </div>
             </motion.div>
           ) : (

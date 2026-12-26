@@ -35,3 +35,16 @@ export function bestBattery(i: Pick<Item, 'units'>): number | null {
   const v = i.units.map(u => u.batteryHealthPercent).filter((x): x is number => x != null);
   return v.length ? Math.max(...v) : null;
 }
+
+/** How the website names a PTA status: "PTA approved", "Non-PTA" or "JV" */
+export function ptaLabel(status: string | null | undefined): string | null {
+  if (!status?.trim()) return null;
+  return status === 'PTA' ? 'PTA approved' : status;
+}
+
+/** The PTA statuses of the item's phones in stock, each once, PTA first */
+export function ptaStatuses(item: { units: { ptaStatus?: string | null }[] }): string[] {
+  const order = ['PTA', 'JV', 'Non-PTA'];
+  const all = [...new Set(item.units.map(u => u.ptaStatus?.trim()).filter((s): s is string => !!s))];
+  return all.sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
+}

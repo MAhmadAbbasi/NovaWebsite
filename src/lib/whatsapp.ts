@@ -19,6 +19,7 @@ export function buyMessage(item: Item, unit?: StockUnit | null, pageUrl?: string
   if (unit) {
     lines.push(`Condition: ${unit.condition}`);
     if (unit.color) lines.push(`Color: ${titleCase(unit.color)}`);
+    if (unit.ptaStatus?.trim()) lines.push(`PTA: ${unit.ptaStatus.trim()}`);
     if (unit.batteryHealthPercent != null) lines.push(`Battery health: ${unit.batteryHealthPercent}%`);
   }
   lines.push(item.price != null && item.price > 0 ? `Price: ${money(item.price)}` : `What is the price?`);

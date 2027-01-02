@@ -108,7 +108,7 @@ export default function Product() {
         <div className="lg:sticky lg:top-28 lg:self-start">
           <div className="relative aspect-square overflow-hidden rounded-2xl bg-sand">
             <AnimatePresence mode="wait">
-              <motion.div key={`${img}-${unit?.color ?? ''}`} initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: .35 }} className="relative h-full p-10">
+              <motion.div key={`${img}-${unit?.color ?? ''}`} initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.02 }} transition={{ duration: .35 }} className="absolute inset-0 p-10">
                 <ItemVisual item={item} index={img} color={unit?.color} />
               </motion.div>
             </AnimatePresence>

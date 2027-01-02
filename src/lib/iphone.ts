@@ -36,6 +36,7 @@ const identifiers: Record<string, string> = {
   'iPhone14,7': '14', 'iPhone14,8': '14 Plus', 'iPhone15,2': '14 Pro', 'iPhone15,3': '14 Pro Max',
   'iPhone15,4': '15', 'iPhone15,5': '15 Plus', 'iPhone16,1': '15 Pro', 'iPhone16,2': '15 Pro Max',
   'iPhone17,3': '16', 'iPhone17,4': '16 Plus', 'iPhone17,1': '16 Pro', 'iPhone17,2': '16 Pro Max', 'iPhone17,5': '16e',
+  'iPhone18,3': '17', 'iPhone18,1': '17 Pro', 'iPhone18,2': '17 Pro Max', 'iPhone18,4': 'Air', 'iPhone18,5': '17e',
 };
 
 /** Which iPhone it is, read from the product's name or model ("Apple iPhone 13 Pro 256GB", "iPhone14,2") */
@@ -65,12 +66,31 @@ export function parseModel(i: Pick<Item, 'name' | 'model'>): IphoneModel | null 
 
 const photoKeys = new Set(phonePhotos.map(p => p.key));
 
-/** The real photo of the back of the model (public/phones), or null when there is none (then a drawing is shown) */
-export function phonePhoto(m: IphoneModel | null): string | null {
+/** Apple's colour name as in the photos' file names: "(PRODUCT)RED" → "product-red", "Space Grey" → "space-gray" */
+export function colorSlug(color: string): string {
+  const c = color.trim().toLowerCase().replace(/grey/g, 'gray');
+  if (/^\(?product\)?\s*red$|^red$/.test(c)) return 'product-red';
+  return c.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+/**
+ * The real photo of the back of the model in this colour (public/phones), or null when there is none (then a drawing
+ * in the colour is shown). A phone in stock passes its colour, or null when it has none: never a photo in another
+ * colour. Leaving the colour out (a showcase) gives any photo of the model.
+ */
+export function phonePhoto(m: IphoneModel | null, color?: string | null): string | null {
   if (!m) return null;
   const pro = m.variant === 'Pro' || m.variant === 'Pro Max';
-  const key = `iphone-${m.gen.toLowerCase()}${m.variant === 'e' ? 'e' : ''}${pro && m.gen !== 'XS' ? '-pro' : ''}`;
-  return photoKeys.has(key) ? `/phones/${key}.png` : null;
+  const design = `iphone-${m.gen.toLowerCase()}${m.variant === 'e' ? 'e' : ''}${pro && m.gen !== 'XS' ? '-pro' : ''}`;
+  if (color === undefined) {
+    const any = phonePhotos.find(p => p.design === design);
+    return any ? `/phones/${any.key}.webp` : null;
+  }
+  if (!color) return null;
+  const slug = colorSlug(color);
+  // "Natural" is the Natural Titanium of a Pro
+  const key = [`${design}--${slug}`, `${design}--${slug}-titanium`].find(k => photoKeys.has(k));
+  return key ? `/phones/${key}.webp` : null;
 }
 
 /** The iPhone's name without the brand: "iPhone 13 Pro" (or the product name if it cannot be read) */

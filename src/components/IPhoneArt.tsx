@@ -106,10 +106,10 @@ function PhonePhoto({ src, model, className = '' }: { src: string; model: Iphone
   return <img src={src} alt={`${model?.label ?? 'iPhone'}, back`} draggable={false} loading="lazy" decoding="async" className={`w-auto max-w-none select-none object-contain ${className}`} />;
 }
 
-/** The back of the iPhone: the real photo of its model, or a drawing in its camera layout and finish when there is none */
+/** The back of the iPhone: the real photo of its model in its colour, or a drawing in its camera layout and finish when there is none */
 export function IPhoneBack({ model, color, className = '', android = false }: { model: IphoneModel | null; color?: string | null; className?: string; android?: boolean }) {
   const id = useId().replace(/:/g, '');
-  const photo = android ? null : phonePhoto(model);
+  const photo = android ? null : phonePhoto(model, color);
   if (photo) return <PhonePhoto src={photo} model={model} className={className} />;
   const body = finishColor(color) ?? '#2a2e36';
   const matte = model?.variant === 'Pro' || model?.variant === 'Pro Max';
@@ -163,10 +163,11 @@ export function IPhoneFront({ model, color, className = '', android = false }: {
 
 /** The phone as on a product page: the real photo of the back when there is one, otherwise the front and back drawn */
 export function IPhonePair({ model, color, className = '', android = false }: { model: IphoneModel | null; color?: string | null; className?: string; android?: boolean }) {
-  const photo = android ? null : phonePhoto(model);
+  const photo = android ? null : phonePhoto(model, color);
   if (photo) return (
-    <div className={`relative grid aspect-[1/1] place-items-center ${className}`}>
-      <PhonePhoto src={photo} model={model} className="h-[94%] drop-shadow-[0_18px_24px_rgba(23,21,15,.28)]" />
+    <div className={`relative h-full w-full ${className}`}>
+      <img src={photo} alt={`${model?.label ?? 'iPhone'}, back`} draggable={false} loading="lazy" decoding="async"
+        className="absolute inset-0 m-auto h-[94%] w-full select-none object-contain drop-shadow-[0_18px_24px_rgba(23,21,15,.28)]" />
     </div>
   );
   return (

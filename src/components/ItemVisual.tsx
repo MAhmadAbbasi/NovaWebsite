@@ -44,6 +44,7 @@ export function ItemVisual({ item, className = '', index = 0, color, view = 'pai
   }
   const android = kind === 'phone';
   const model = android ? null : parseModel(item);
+  // a phone in stock: its own colour, or none (null: a drawing rather than a photo in another colour)
   const finish = color ?? item.units[0]?.color ?? item.colors[0] ?? null;
   return (
     <div className={`grid h-full w-full place-items-center ${className}`}>

@@ -54,7 +54,7 @@ function Hero() {
   const [picked, setPicked] = useState<string | null>(null);
   const color = picked && finishes.includes(picked) ? picked : star ? (star.units[0]?.color ?? star.colors[0] ?? null) : showcase[0];
   // real photos of the back: the iPhone shown and, beside it, the next one in stock (or one from the showcase)
-  const real = phonePhoto(model) != null;
+  const real = phonePhoto(model, color) != null;
   const other = (m: IphoneModel | null) => m != null && phonePhoto(m) != null && phonePhoto(m) !== phonePhoto(model);
   const second = (items ?? []).map(parseModel).find(other)
     ?? ['17 Pro', '16', '15 Pro'].map(n => parseModel({ name: `iPhone ${n}`, model: null })).find(other) ?? null;
@@ -296,7 +296,7 @@ function ShopByModel() {
       <div className="mt-8 flex gap-4 overflow-x-auto pb-3 [scrollbar-width:thin]">
         {list.map(([gen, g]) => (
           <Link key={gen} to={`/shop?gen=${encodeURIComponent(gen)}`} className="group w-48 shrink-0 rounded-2xl border border-ink/10 bg-white p-5 transition hover:-translate-y-1 hover:border-ink/30">
-            <div className="h-36"><IPhoneBack model={parseModel(g.item)} color={g.item.units[0]?.color ?? g.item.colors[0]} className="mx-auto h-full transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105" /></div>
+            <div className="h-36"><IPhoneBack model={parseModel(g.item)} color={g.item.units[0]?.color ?? g.item.colors[0] ?? null} className="mx-auto h-full transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105" /></div>
             <div className="mt-4 font-display text-lg font-semibold text-ink">iPhone {gen}</div>
             <div className="text-sm text-ink/60">{g.count} in stock{g.from != null ? ` · from ${money(g.from)}` : ''}</div>
           </Link>

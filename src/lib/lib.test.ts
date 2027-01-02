@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Item } from './api';
 import { applyFilters, emptyFilters, facets } from './filters';
 import { memory, money, priceText, ptaLabel, ptaStatuses, titleCase } from './format';
-import { cameraLayout, finishColor, frontStyle, isIphone, kindOf, modelLabel, parseModel, phonePhoto } from './iphone';
+import { cameraLayout, colorSlug, finishColor, frontStyle, isIphone, kindOf, modelLabel, parseModel, phonePhoto } from './iphone';
+import { phonePhotos } from '../data/phonePhotos';
 import { buyMessage, waLink } from './whatsapp';
 
 const item = (p: Partial<Item>): Item => ({
@@ -22,6 +23,9 @@ describe('iphone', () => {
   it('reads the model from the name or from Apple\'s identifier', () => {
     expect(modelLabel(item({ name: 'Apple iPhone 13 Pro Max 256GB' }))).toBe('iPhone 13 Pro Max');
     expect(modelLabel(item({ name: 'Apple iPhone14,5 128GB', model: 'iPhone14,5' }))).toBe('iPhone 13');
+    expect(modelLabel(item({ name: 'Apple iPhone18,3 256GB', model: 'iPhone18,3' }))).toBe('iPhone 17');
+    expect(modelLabel(item({ name: 'Apple iPhone18,1 256GB', model: 'iPhone18,1' }))).toBe('iPhone 17 Pro');
+    expect(modelLabel(item({ name: 'Apple iPhone18,4 256GB', model: 'iPhone18,4' }))).toBe('iPhone Air');
     expect(modelLabel(item({ name: 'iphone xs max 64gb' }))).toBe('iPhone XS Max');
     expect(modelLabel(item({ name: 'iPhone 16e 128GB' }))).toBe('iPhone 16e');
     expect(parseModel(item({ name: 'iPhone 15 Pro' }))!.rank).toBeGreaterThan(parseModel(item({ name: 'iPhone 15 Plus' }))!.rank);
@@ -119,15 +123,21 @@ describe('hidden price', () => {
 });
 
 describe('phonePhoto', () => {
-  const photo = (name: string) => phonePhoto(parseModel({ name, model: null }));
-  it('gives each model the real photo of its design', () => {
-    expect(photo('Apple iPhone 15 Pro Max 256GB')).toBe('/phones/iphone-15-pro.png');
-    expect(photo('iPhone 15 Plus')).toBe('/phones/iphone-15.png');
-    expect(photo('iPhone 12 mini')).toBe('/phones/iphone-12.png');
-    expect(photo('iPhone XS Max')).toBe('/phones/iphone-xs.png');
-    expect(photo('iPhone 16e')).toBe('/phones/iphone-16e.png');
-    expect(photo('iPhone Air 256GB')).toBe('/phones/iphone-air.png');
-    expect(photo('iPhone SE')).toBe('/phones/iphone-se.png');
+  const photo = (name: string, color?: string | null) => phonePhoto(parseModel({ name, model: null }), color);
+  it('gives a phone the real photo of its design in its own colour', () => {
+    expect(photo('Apple iPhone 17 256GB', 'Sage')).toBe('/phones/iphone-17--sage.webp');
+    expect(photo('Apple iPhone 15 Pro Max 256GB', 'Natural Titanium')).toBe('/phones/iphone-15-pro--natural-titanium.webp');
+    expect(photo('iPhone 16 Pro', 'Natural')).toBe('/phones/iphone-16-pro--natural-titanium.webp');
+    expect(photo('iPhone 13 mini', '(PRODUCT)RED')).toBe('/phones/iphone-13--product-red.webp');
+    expect(photo('iPhone 11 Pro Max', 'Space Grey')).toBe('/phones/iphone-11-pro--space-gray.webp');
+    expect(photo('iPhone XS Max', 'Space Gray')).toBe('/phones/iphone-xs--space-gray.webp');
+  });
+  it('never shows a photo in another colour: a colour without a photo, or none, is drawn', () => {
+    expect(photo('iPhone 17', 'Mist Blue')).toBeNull();
+    expect(photo('iPhone 17', null)).toBeNull();
+  });
+  it('a showcase without a colour gets any photo of the model', () => {
+    expect(photo('iPhone 17 Pro')).toMatch(/^\/phones\/iphone-17-pro--.+\.webp$/);
   });
   it('reads the iPhone Air', () => {
     expect(parseModel({ name: 'Apple iPhone Air 512GB', model: null })?.label).toBe('iPhone Air');
@@ -135,6 +145,9 @@ describe('phonePhoto', () => {
   it('has no photo for a model it does not know, so a drawing is shown', () => {
     expect(photo('iPhone 8')).toBeNull();
     expect(phonePhoto(null)).toBeNull();
+  });
+  it('every photo has its file name from its design and colour', () => {
+    for (const p of phonePhotos) expect(p.key).toBe(`${p.design}--${colorSlug(p.color)}`);
   });
 });
 

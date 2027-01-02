@@ -41,7 +41,7 @@ export function ProductCard({ item, index = 0 }: { item: Item; index?: number })
       transition={{ duration: 0.5, delay: (index % 4) * 0.07, ease: [0.22, 0.61, 0.36, 1] }}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition-[border-color,box-shadow,translate] duration-300 hover:-translate-y-1 hover:border-ink/25 hover:shadow-[0_14px_30px_-14px_rgba(23,21,15,.35)]">
       <Link to={itemUrl(item)} className="relative block aspect-[4/3] overflow-hidden bg-sand sm:aspect-[4/4]">
-        <div className="relative h-full px-6 pb-3 pt-10 transition-transform duration-500 ease-out group-hover:scale-[1.05] group-hover:-rotate-1"><ItemVisual item={item} /></div>
+        <div className="absolute inset-0 px-6 pb-3 pt-10 transition-transform duration-500 ease-out group-hover:scale-[1.05] group-hover:-rotate-1"><ItemVisual item={item} /></div>
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
           {item.conditions.map(c => <ConditionTag key={c} condition={c} />)}
           {isNew(item) && <span className="rounded-md bg-nova px-2 py-0.5 text-xs font-semibold text-white">Just in</span>}

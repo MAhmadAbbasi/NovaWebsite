@@ -51,6 +51,12 @@ export function imageUrl(path: string): string {
   return /^https?:\/\//i.test(path) ? path : `${API_URL}${path.startsWith('/') ? '' : '/'}${path}`;
 }
 
+/** The POS gives an iPhone the photo of its model in the colour of one of its phones (/iphone-catalog/): the website
+ * shows the colour of the phone the visitor picks instead (lib/iphone.ts phonePhoto), so only the shop's own pictures stay */
+function ownPictures(i: Item): Item {
+  return { ...i, images: (i.images ?? []).filter(path => !path.includes('/iphone-catalog/')) };
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, { headers: { Accept: 'application/json' } });
   if (res.status === 404) throw new NotFoundError();
@@ -73,7 +79,7 @@ let loading: Promise<void> | null = null;
 function load(): Promise<void> {
   loading ??= getJson<Item[]>('/api/storefront/items')
     // the website sells iPhones and accessories only (the POS never sends other phones; kept out here as well)
-    .then(items => { state = { items: items.filter(i => kindOf(i) !== 'phone'), error: null, updatedAt: Date.now() }; })
+    .then(items => { state = { items: items.filter(i => kindOf(i) !== 'phone').map(ownPictures), error: null, updatedAt: Date.now() }; })
     .catch((e: Error) => { state = { ...state, error: state.items ? null : e.message }; })
     .finally(() => { loading = null; listeners.forEach(l => l(state)); });
   return loading;
@@ -106,7 +112,7 @@ export function useItem(id: number) {
     let live = true;
     setError(null); setGone(false);
     getJson<Item>(`/api/storefront/items/${id}`)
-      .then(i => { if (live) setItem(i); })
+      .then(i => { if (live) setItem(ownPictures(i)); })
       .catch((e: Error) => { if (!live) return; if (e instanceof NotFoundError) setGone(true); else setError(e.message); });
     return () => { live = false; };
   }, [id]);
